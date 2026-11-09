@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Compositional.Core/Compositional.Core.csproj" />
+    <Project Path="src/Compositional.Demo/Compositional.Demo.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Compositional.Core.Tests/Compositional.Core.Tests.csproj" />
+  </Folder>
+</Solution>
