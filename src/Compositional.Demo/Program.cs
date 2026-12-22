@@ -1,4 +1,5 @@
-﻿using Compositional.Core;
+using Compositional.Core.Execution;
+using Compositional.Core;
 using Compositional.Core.Nodes;
 
 var computation = Expression<int>
@@ -18,4 +19,4 @@ var c = new ThenNode<int, string>(a, x => x.ToString());
 
 var d = new JoinNode<int, string>(b, c);
 
-Console.WriteLine(d.Eval());
+Console.WriteLine(new SequentialExecutor().Execute(d));

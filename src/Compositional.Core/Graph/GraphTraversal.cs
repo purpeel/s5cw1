@@ -1,22 +1,25 @@
-﻿using Compositional.Core.Nodes;
+using Compositional.Core.Nodes;
 
 namespace Compositional.Core.Graph;
 
 public static class GraphTraversal
 {
-    public static IReadOnlyCollection<Node> Traverse(Node root)
+    public static IReadOnlyCollection<Node> Traverse(Node root, Action<Node>? afterDependencies = null)
     {
-        HashSet<Node> visited = [];
+        HashSet<Node> visited = new(ReferenceEqualityComparer.Instance);
 
-        void dfs(Node node) {
-            if (!visited.Add(node)) 
-                return; 
+        void Dfs(Node node)
+        {
+            if (!visited.Add(node))
+                return;
 
-            foreach (Node dependency in node.Dependencies) 
-                dfs(dependency);
+            foreach (Node dependency in node.Dependencies)
+                Dfs(dependency);
+
+            afterDependencies?.Invoke(node);
         }
 
-        dfs(root);
+        Dfs(root);
         return visited;
     }
 }

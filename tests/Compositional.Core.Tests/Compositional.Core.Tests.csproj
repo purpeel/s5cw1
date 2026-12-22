@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <ProjectReference Include="../../src/Compositional.Core/Compositional.Core.csproj" />
   </ItemGroup>
 
 </Project>
