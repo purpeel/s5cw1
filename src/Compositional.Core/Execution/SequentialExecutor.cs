@@ -6,18 +6,23 @@ namespace Compositional.Core.Execution;
 public class SequentialExecutor : IExecutor
 {
     public T Execute<T>(Node<T> root)
+        => Execute(root, new EvaluationContext());
+
+    public T Execute<T>(Node<T> root, EvaluationContext context)
     {
         if (SynchronizationContext.Current != null || TaskScheduler.Current != TaskScheduler.Default)
-            return Task.Run(() => ExecuteAsync(root)).GetAwaiter().GetResult();
+            return Task.Run(() => ExecuteAsync(root, context, default)).GetAwaiter().GetResult();
 
-        return ExecuteAsync(root).GetAwaiter().GetResult();
+        return ExecuteAsync(root, context, default).GetAwaiter().GetResult();
     }
 
-    public async Task<T> ExecuteAsync<T>(Node<T> root, CancellationToken ct = default)
+    public Task<T> ExecuteAsync<T>(Node<T> root, CancellationToken ct = default)
+        => ExecuteAsync(root, new EvaluationContext(), ct);
+
+    public async Task<T> ExecuteAsync<T>(Node<T> root, EvaluationContext context, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         
-        var context = new EvaluationContext();
         List<Node> ordered = [];
         GraphTraversal.Traverse(root, ordered.Add);
 

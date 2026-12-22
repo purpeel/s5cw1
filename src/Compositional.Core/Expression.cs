@@ -1,4 +1,3 @@
-using Compositional.Core.Execution;
 using Compositional.Core.Nodes;
 
 namespace Compositional.Core;
@@ -6,8 +5,8 @@ namespace Compositional.Core;
 public class Expression<T>
 {
     private readonly Node<T> _root;
-
-    private Expression(Node<T> node) => _root = node;
+    internal Expression(Node<T> node) => _root = node;
+    internal Node<T> Root => _root;
 
     public static Expression<T> Value(T value)
         => new(new ValueNode<T>(value));
@@ -38,16 +37,5 @@ public class Expression<T>
         Func<T, Task<T1>> f1, Func<T, Task<T2>> f2)
         => ThenAsync(f1).Join(ThenAsync(f2));
 
-    // evals
-    public T Eval() 
-        => Eval(new SequentialExecutor());
-
-    public T Eval(IExecutor executor) 
-        => executor.Execute(_root);
-
-    public Task<T> EvalAsync(CancellationToken ct = default)
-        => EvalAsync(new SequentialExecutor(), ct);
-
-    public Task<T> EvalAsync(IExecutor executor, CancellationToken ct = default)
-        => executor.ExecuteAsync(_root, ct);
+    public Computation<T> Build() => new(_root);
 }

@@ -16,13 +16,18 @@ public class ParallelExecutor : IExecutor
     }
 
     public T Execute<T>(Node<T> root)
-        => ExecuteAsync(root).GetAwaiter().GetResult();
+        => Execute(root, new EvaluationContext());
 
-    public async Task<T> ExecuteAsync<T>(Node<T> root, CancellationToken ct = default)
+    public T Execute<T>(Node<T> root, EvaluationContext context)
+        => ExecuteAsync(root, context, default).GetAwaiter().GetResult();
+
+    public Task<T> ExecuteAsync<T>(Node<T> root, CancellationToken ct = default)
+        => ExecuteAsync(root, new EvaluationContext(), ct);
+
+    public async Task<T> ExecuteAsync<T>(Node<T> root, EvaluationContext context, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
 
-        var    context = new EvaluationContext();
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var      nodes = GraphTraversal.Traverse(root);
 

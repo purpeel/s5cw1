@@ -2,6 +2,14 @@ namespace Compositional.Core;
 
 public static class Expression
 {
+    public static Variable<T> Variable<T>()
+        => new();
+    public static Variable<(T1, T2)> Variable<T1, T2>()
+        => new();
+    public static Variable<(T1, T2, T3)> Variable<T1, T2, T3>()
+        => new();
+    public static Variable<(T1, T2, T3, T4)> Variable<T1, T2, T3, T4>()
+        => new();
     public static Expression<T> Value<T>(T value) 
         => Expression<T>.Value(value);
 

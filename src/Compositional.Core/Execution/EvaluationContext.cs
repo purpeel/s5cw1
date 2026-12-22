@@ -5,6 +5,25 @@ namespace Compositional.Core.Execution;
 
 public class EvaluationContext
 {
+    private readonly Node? _input;
+    private readonly object? _value;
+
+    public EvaluationContext() { }
+
+    internal EvaluationContext(Node input, object? value)
+    {
+        _input = input;
+        _value = value;
+    }
+
+    internal T GetInput<T>(VariableNode<T> input)
+    {
+        if (!ReferenceEquals(_input, input))
+            throw new InvalidOperationException("No value was supplied for this variable.");
+
+        return (T)_value!;
+    }
+
     private readonly ConcurrentDictionary<Node, object?> _results = new(ReferenceEqualityComparer.Instance);
 
     public T GetResult<T>(Node<T> node)

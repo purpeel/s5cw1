@@ -8,9 +8,17 @@ var computation = Expression<int>
     .Every(
         x => x * 2,
         x => x.ToString()
-    );
+    )
+    .Build();
 
 Console.WriteLine(computation.Eval());
+
+var formula = Expression.Variable<int, int>().Build(input => input
+    .Every((a, b) => a + b, (a, b) => a * b)
+    .Then((sum, product) => sum + product));
+
+Console.WriteLine(formula.Eval(2, 3));
+Console.WriteLine(await formula.EvalAsync(10, 20, new ParallelExecutor(2)));
 
 var a = new ValueNode<int>(5);
 
@@ -31,7 +39,7 @@ var report = user.Join(orders).Join(balance).Then(data =>
 {
     var ((name, total), amount) = data;
     return $"{name}: orders = {total}, balance = {amount}";
-});
+}).Build();
 
 await ShowReport(new SequentialExecutor());
 await ShowReport(new ParallelExecutor(maxParallelism: 3));

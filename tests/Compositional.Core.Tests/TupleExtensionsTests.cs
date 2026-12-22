@@ -9,7 +9,7 @@ public class TupleExtensionsTests
             .Then((name, count) => (name, count, 2.5m))
             .Then((name, count, price) => (name.ToUpperInvariant(), count * price));
 
-        Assert.Equal(("BOOK", 7.5m), expression.Eval());
+        Assert.Equal(("BOOK", 7.5m), expression.Build().Eval());
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class TupleExtensionsTests
             .Then((halfSum, halfDiff, max, min) => (halfSum + halfDiff) * min / max);
 
         Assert.Equal(0, calls);
-        Assert.Equal(4.0 / 3, expression.Eval());
+        Assert.Equal(4.0 / 3, expression.Build().Eval());
         Assert.Equal(1, calls);
     }
 
@@ -39,8 +39,8 @@ public class TupleExtensionsTests
     {
         var result = Expression.Value("book", 3).JoinValues(2.5m, true)
             .Then((name, count, price, paid) => (name, count * price, paid));
-        Assert.Equal(("book", 7.5m, true), result.Eval());
-        Assert.Equal((1, 2, 3, 4), Expression.Value(1, 2, 3).JoinValues(4).Eval());
+        Assert.Equal(("book", 7.5m, true), result.Build().Eval());
+        Assert.Equal((1, 2, 3, 4), Expression.Value(1, 2, 3).JoinValues(4).Build().Eval());
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class TupleExtensionsTests
                 (name, count, price) => Task.FromResult(count > 0))
             .ThenAsync((name, total, available) => Task.FromResult((name, total, available)));
 
-        Assert.Equal(("book", 7.5m, true), await expression.EvalAsync(new Execution.ParallelExecutor(3)));
+        Assert.Equal(("book", 7.5m, true), await expression.Build().EvalAsync(new Execution.ParallelExecutor(3)));
     }
 
     [Fact]
@@ -66,6 +66,6 @@ public class TupleExtensionsTests
                 (a, b, c, d, ct) => Task.FromResult((c + d, ct)))
             .ThenAsync((left, right, ct) => Task.FromResult((left, right, ct)));
 
-        Assert.Equal(((3, cts.Token), (7, cts.Token), cts.Token), await expression.EvalAsync(cts.Token));
+        Assert.Equal(((3, cts.Token), (7, cts.Token), cts.Token), await expression.Build().EvalAsync(cts.Token));
     }
 }

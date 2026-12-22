@@ -13,17 +13,18 @@ public class AsyncExecutionTests
     {
         IExecutor executor = parallel ? new ParallelExecutor(2) : new SequentialExecutor();
         int calls = 0;
-        var expression = Expression<int>.Value(5)
+        var computation = Expression<int>.Value(5)
             .ThenAsync(async x =>
             {
                 await Task.Yield();
                 return x * Interlocked.Increment(ref calls);
             })
-            .Every(x => x * 2, x => x.ToString());
+            .Every(x => x * 2, x => x.ToString())
+            .Build();
 
         Assert.Equal(0, calls);
-        Assert.Equal((10, "5"), await expression.EvalAsync(executor));
-        Assert.Equal((20, "10"), await expression.EvalAsync(executor));
+        Assert.Equal((10, "5"), await computation.EvalAsync(executor));
+        Assert.Equal((20, "10"), await computation.EvalAsync(executor));
         Assert.Equal(2, calls);
     }
 
@@ -50,7 +51,7 @@ public class AsyncExecutionTests
             return x + 1;
         });
 
-        var run = slow.Join(fast).EvalAsync(new ParallelExecutor(2));
+        var run = slow.Join(fast).Build().EvalAsync(new ParallelExecutor(2));
         try
         {
             await processed.Task.WaitAsync(Timeout);
@@ -81,7 +82,7 @@ public class AsyncExecutionTests
 
         var input = Expression<int>.Value(7);
         var graph = input.EveryAsync(Work, Work).Join(input.EveryAsync(Work, Work));
-        Assert.Equal(((7, 7), (7, 7)), await graph.EvalAsync(new ParallelExecutor(2)));
+        Assert.Equal(((7, 7), (7, 7)), await graph.Build().EvalAsync(new ParallelExecutor(2)));
     }
 
     [Fact]
@@ -106,7 +107,7 @@ public class AsyncExecutionTests
             }).Then(pair => joined = true);
 
         var actual = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => graph.EvalAsync(new ParallelExecutor(2)));
+            () => graph.Build().EvalAsync(new ParallelExecutor(2)));
         Assert.Same(error, actual);
         Assert.True(stopped);
         Assert.False(joined);
@@ -126,7 +127,7 @@ public class AsyncExecutionTests
             await Task.Delay(Timeout, ct);
             return x;
         });
-        var run = graph.EvalAsync(executor, source.Token);
+        var run = graph.Build().EvalAsync(executor, source.Token);
         await started.Task.WaitAsync(Timeout);
         source.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
@@ -137,7 +138,7 @@ public class AsyncExecutionTests
     {
         int calls = 0;
         var input = Expression<int>.Value(1).Then(x => Interlocked.Increment(ref calls));
-        Assert.Equal((1, 1), input.Join(input).Eval(new ParallelExecutor(1)));
+        Assert.Equal((1, 1), input.Join(input).Build().Eval(new ParallelExecutor(1)));
         Assert.Equal(1, calls);
     }
 }
