@@ -1,10 +1,11 @@
+using System.Collections.Concurrent;
 using Compositional.Core.Nodes;
 
 namespace Compositional.Core.Execution;
 
 public class EvaluationContext
 {
-    private readonly Dictionary<Node, object?> _results = new(ReferenceEqualityComparer.Instance);
+    private readonly ConcurrentDictionary<Node, object?> _results = new(ReferenceEqualityComparer.Instance);
 
     public T GetResult<T>(Node<T> node)
     {
