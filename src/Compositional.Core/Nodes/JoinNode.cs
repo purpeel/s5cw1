@@ -8,6 +8,6 @@ public class JoinNode<TFirst, TSecond>(Node<TFirst> first, Node<TSecond> second)
 {
     public override IReadOnlyList<Node> Dependencies => [first, second];
 
-    public override (TFirst, TSecond) Compute(EvaluationContext context)
-        => (context.GetResult(first), context.GetResult(second));
+    public override Task<(TFirst, TSecond)> ComputeAsync(EvaluationContext context, CancellationToken ct)
+        => Task.FromResult((context.GetResult(first), context.GetResult(second)));
 }

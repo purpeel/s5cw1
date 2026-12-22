@@ -6,6 +6,6 @@ public class ThenNode<TIn, TOut>(Node<TIn> before, Func<TIn, TOut> op) : Node<TO
 {
     public override IReadOnlyList<Node> Dependencies => [before];
 
-    public override TOut Compute(EvaluationContext context)
-        => op(context.GetResult(before));
+    public override Task<TOut> ComputeAsync(EvaluationContext context, CancellationToken ct)
+        => Task.FromResult(op(context.GetResult(before)));
 }

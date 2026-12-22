@@ -6,6 +6,6 @@ public class ValueNode<T>(T value) : Node<T>
 {
     public override IReadOnlyList<Node> Dependencies => [];
 
-    public override T Compute(EvaluationContext context)
-        => value;
+    public override Task<T> ComputeAsync(EvaluationContext context, CancellationToken ct)
+        => Task.FromResult(value);
 }
