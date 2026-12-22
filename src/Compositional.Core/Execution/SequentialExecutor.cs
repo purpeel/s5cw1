@@ -1,34 +1,23 @@
 using Compositional.Core.Graph;
-using Compositional.Core.Nodes;
 
 namespace Compositional.Core.Execution;
 
 public class SequentialExecutor : IExecutor
 {
-    public T Execute<T>(Node<T> root)
-        => Execute(root, new EvaluationContext());
-
-    public T Execute<T>(Node<T> root, EvaluationContext context)
+    public T Execute<T>(ExecutionPlan<T> plan, EvaluationContext context)
     {
         if (SynchronizationContext.Current != null || TaskScheduler.Current != TaskScheduler.Default)
-            return Task.Run(() => ExecuteAsync(root, context, default)).GetAwaiter().GetResult();
+            return Task.Run(() => ExecuteAsync(plan, context, default)).GetAwaiter().GetResult();
 
-        return ExecuteAsync(root, context, default).GetAwaiter().GetResult();
+        return ExecuteAsync(plan, context, default).GetAwaiter().GetResult();
     }
 
-    public Task<T> ExecuteAsync<T>(Node<T> root, CancellationToken ct = default)
-        => ExecuteAsync(root, new EvaluationContext(), ct);
-
-    public async Task<T> ExecuteAsync<T>(Node<T> root, EvaluationContext context, CancellationToken ct)
+    public async Task<T> ExecuteAsync<T>(ExecutionPlan<T> plan, EvaluationContext context, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        
-        List<Node> ordered = [];
-        GraphTraversal.Traverse(root, ordered.Add);
-
-        foreach (var node in ordered)
+        foreach (var node in plan.TopologicalOrder)
             await node.ExecuteAsync(context, ct).ConfigureAwait(false);
 
-        return context.GetResult(root);
+        return context.GetResult(plan.Root);
     }
 }

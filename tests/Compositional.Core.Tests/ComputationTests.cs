@@ -1,9 +1,51 @@
 using Compositional.Core.Execution;
+using Compositional.Core.Nodes;
 
 namespace Compositional.Core.Tests;
 
 public class ComputationTests
 {
+    private sealed class CountingNode : Node<int>
+    {
+        public int Reads { get; private set; }
+        public int Calls { get; private set; }
+        public bool Cyclic { get; init; }
+
+        public override IReadOnlyList<Node> Dependencies
+        {
+            get
+            {
+                Reads++;
+                return Cyclic ? [this] : [];
+            }
+        }
+
+        public override Task<int> ComputeAsync(EvaluationContext context, CancellationToken ct)
+            => Task.FromResult(++Calls);
+    }
+
+    [Fact]
+    public async Task Plan_IsSharedAcrossExecutorsButResultsAreFresh()
+    {
+        var input = new CountingNode();
+        var graph = new Computation<(int, int)>(new JoinNode<int, int>(input, input));
+        Assert.Equal(1, input.Reads);
+        Assert.Equal(0, input.Calls);
+
+        Assert.Equal((1, 1), graph.Eval());
+        Assert.Equal((2, 2), await graph.EvalAsync(new ParallelExecutor(2)));
+        Assert.Equal((3, 3), graph.Eval(new ParallelExecutor(1)));
+        Assert.Equal(1, input.Reads);
+    }
+
+    [Fact]
+    public void Plan_RejectsCyclesBeforeExecution()
+    {
+        var node = new CountingNode { Cyclic = true };
+        Assert.Throws<InvalidOperationException>(() => new Computation<int>(node));
+        Assert.Equal(0, node.Calls);
+    }
+
     [Fact]
     public void Build_ConstructsOnceAndDefersOperations()
     {
