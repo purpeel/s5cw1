@@ -44,6 +44,25 @@ var report = user.Join(orders).Join(balance).Then(data =>
 await ShowReport(new SequentialExecutor());
 await ShowReport(new ParallelExecutor(maxParallelism: 3));
 
+var statistics = Expression.Variable<int[]>().Build(input =>
+{
+    var squares = input.Map(x => (long)x * x);
+    return squares.FoldAssociative((a, b) => a + b)
+        .Join(squares.FoldAssociative(Math.Max));
+});
+
+int[] numbers = Enumerable.Range(1, 1000).ToArray();
+ICollectionOperations[] strategies = [new SequentialCollectionOperations(), new ParallelCollectionOperations(2)];
+foreach (var strategy in strategies)
+{
+    IExecutor[] executors = [new SequentialExecutor(strategy), new ParallelExecutor(2, strategy)];
+    foreach (var executor in executors)
+    {
+        var (sum, max) = statistics.Eval(numbers, executor);
+        Console.WriteLine($"{executor.GetType().Name} / {strategy.GetType().Name}: sum = {sum}, max = {max}");
+    }
+}
+
 async Task ShowReport(IExecutor executor)
 {
     var timer = System.Diagnostics.Stopwatch.StartNew();

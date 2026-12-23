@@ -5,13 +5,16 @@ namespace Compositional.Core.Execution;
 public class ParallelExecutor : IExecutor
 {
     public int MaxParallelism { get; }
+    public ICollectionOperations Collections { get; }
 
-    public ParallelExecutor() : this(Environment.ProcessorCount) { }
+    public ParallelExecutor(ICollectionOperations? collections = null)
+        : this(Environment.ProcessorCount, collections) { }
 
-    public ParallelExecutor(int maxParallelism)
+    public ParallelExecutor(int maxParallelism, ICollectionOperations? collections = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxParallelism);
         MaxParallelism = maxParallelism;
+        Collections = collections ?? new ParallelCollectionOperations(maxParallelism);
     }
 
     public T Execute<T>(ExecutionPlan<T> plan, EvaluationContext context)
@@ -20,6 +23,7 @@ public class ParallelExecutor : IExecutor
     public async Task<T> ExecuteAsync<T>(ExecutionPlan<T> plan, EvaluationContext context, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+        context.Collections = Collections;
 
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var remaining = plan.CreateDependencyCounts();

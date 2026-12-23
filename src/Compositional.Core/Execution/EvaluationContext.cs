@@ -5,6 +5,8 @@ namespace Compositional.Core.Execution;
 
 public class EvaluationContext
 {
+    public ICollectionOperations Collections { get; internal set; } = SequentialCollectionOperations.Default;
+
     private readonly Node? _input;
     private readonly object? _value;
 
