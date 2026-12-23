@@ -1,4 +1,6 @@
-namespace Compositional.Core.Tests;
+using Compositional.Core.Execution;
+
+namespace Compositional.Core.Tests.Composition;
 
 public class TupleExtensionsTests
 {
@@ -53,7 +55,7 @@ public class TupleExtensionsTests
                 (name, count, price) => Task.FromResult(count > 0))
             .ThenAsync((name, total, available) => Task.FromResult((name, total, available)));
 
-        Assert.Equal(("book", 7.5m, true), await expression.Build().EvalAsync(new Execution.ParallelExecutor(3)));
+        Assert.Equal(("book", 7.5m, true), await expression.Build().EvalAsync(new ParallelExecutor(3)));
     }
 
     [Fact]

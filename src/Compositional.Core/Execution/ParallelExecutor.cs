@@ -5,15 +5,18 @@ namespace Compositional.Core.Execution;
 public class ParallelExecutor : IExecutor
 {
     public int MaxParallelism { get; }
+    private readonly INodeRunner _runner;
+
     public ICollectionOperations Collections { get; }
 
-    public ParallelExecutor(ICollectionOperations? collections = null)
-        : this(Environment.ProcessorCount, collections) { }
+    public ParallelExecutor(ICollectionOperations? collections = null, INodeRunner? runner = null)
+        : this(Environment.ProcessorCount, collections, runner) { }
 
-    public ParallelExecutor(int maxParallelism, ICollectionOperations? collections = null)
+    public ParallelExecutor(int maxParallelism, ICollectionOperations? collections = null, INodeRunner? runner = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxParallelism);
         MaxParallelism = maxParallelism;
+        _runner = runner ?? NodeRunner.Default;
         Collections = collections ?? new ParallelCollectionOperations(maxParallelism);
     }
 
@@ -41,7 +44,7 @@ public class ParallelExecutor : IExecutor
                     var current = next;
                     var worker = Task.Run(async () =>
                     {
-                        await plan.TopologicalOrder[current].ExecuteAsync(context, stop.Token).ConfigureAwait(false);
+                        await _runner.RunAsync(plan.TopologicalOrder[current], context, stop.Token).ConfigureAwait(false);
                         return current;
                     }, stop.Token);
                     running.Add(worker);

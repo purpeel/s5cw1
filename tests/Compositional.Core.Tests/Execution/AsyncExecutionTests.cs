@@ -1,6 +1,6 @@
 using Compositional.Core.Execution;
 
-namespace Compositional.Core.Tests;
+namespace Compositional.Core.Tests.Execution;
 
 public class AsyncExecutionTests
 {

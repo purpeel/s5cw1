@@ -1,7 +1,7 @@
 using Compositional.Core.Execution;
 using Compositional.Core.Nodes;
 
-namespace Compositional.Core.Tests;
+namespace Compositional.Core.Tests.Composition;
 
 public class ComputationTests
 {

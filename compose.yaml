@@ -1,0 +1,43 @@
+x-db: &db
+  image: postgres:18
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $$POSTGRES_DB"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+x-mock: &mock
+  build: ./infrastructure/mock
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
+services:
+  museum:
+    <<: *db
+    environment: { POSTGRES_DB: museum, POSTGRES_PASSWORD: demo }
+    ports: ["127.0.0.1:55431:5432"]
+    volumes:
+      - museum-data:/var/lib/postgresql
+      - ./infrastructure/museum.sql:/docker-entrypoint-initdb.d/01-museum.sql:ro
+  booking:
+    <<: *db
+    environment: { POSTGRES_DB: booking, POSTGRES_PASSWORD: demo }
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - booking-data:/var/lib/postgresql
+      - ./infrastructure/booking.sql:/docker-entrypoint-initdb.d/01-booking.sql:ro
+  payments:
+    <<: *mock
+    environment: { ROLE: payments, DELAY: "${PAYMENTS_DELAY:-120ms}" }
+    ports: ["127.0.0.1:58081:8080"]
+  loyalty:
+    <<: *mock
+    environment: { ROLE: loyalty, DELAY: "${LOYALTY_DELAY:-90ms}" }
+    ports: ["127.0.0.1:58082:8080"]
+
+volumes:
+  museum-data:
+  booking-data:
