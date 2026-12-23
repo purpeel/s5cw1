@@ -4,6 +4,26 @@ namespace Compositional.Core.Tests;
 
 public class CollectionTests
 {
+    [Fact]
+    public void Zip_StopsAtShorterInputAndUnzipPreservesTypes()
+    {
+        var pairs = Expression.Value(new[] { 1, 3 }, new[] { "a", "b", "c" }).Zip();
+        Assert.Equal(new[] { (1, "a"), (3, "b") }, pairs.Build().Eval());
+
+        var (numbers, letters) = pairs.Unzip().Build().Eval(new ParallelExecutor(2));
+        Assert.Equal(new[] { 1, 3 }, numbers);
+        Assert.Equal(new[] { "a", "b" }, letters);
+    }
+
+    [Fact]
+    public void Zip_HandlesEmptyInput()
+    {
+        var (first, second) = Expression.Value(new[] { 1 }, Array.Empty<string>())
+            .Zip().Unzip().Build().Eval();
+        Assert.Empty(first);
+        Assert.Empty(second);
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]

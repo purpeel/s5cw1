@@ -1,7 +1,26 @@
+using Compositional.Core.Nodes;
+
 namespace Compositional.Core;
 
 public static class BranchExtensions
 {
+    // all: E<A> × (A -> B)[] -> E<B[]>
+    public static Expression<TResult[]> All<T, TResult>(
+        this Expression<T> source, params Func<T, TResult>[] operations)
+    {
+        ArgumentNullException.ThrowIfNull(operations);
+        if (operations.Length == 0)
+            return source.Then(_ => Array.Empty<TResult>());
+
+        var branches = new Node<TResult>[operations.Length];
+        for (int i = 0; i < operations.Length; i++)
+        {
+            ArgumentNullException.ThrowIfNull(operations[i]);
+            branches[i] = source.Then(operations[i]).Root;
+        }
+        return new(new AllNode<TResult>(branches));
+    }
+
     public static Expression<(T, T2, T3)> Join<T, T2, T3>(
         this Expression<T> source, Expression<T2> second, Expression<T3> third)
         => source.Join(second).Join(third).Then((pair, last) => (pair.Item1, pair.Item2, last));

@@ -5,6 +5,22 @@ namespace Compositional.Core;
 
 public static class CollectionExtensions
 {
+    // zip: E<(A[], B[])> -> E<(A, B)[]>
+    public static Expression<(T1, T2)[]> Zip<T1, T2>(this Expression<(T1[], T2[])> source)
+        => source.Then((first, second) => first.Zip(second).ToArray());
+
+    // unzip: E<(A, B)[]> -> E<(A[], B[])>
+    public static Expression<(T1[], T2[])> Unzip<T1, T2>(this Expression<(T1, T2)[]> source)
+        => source.Then(pairs =>
+        {
+            var first = new T1[pairs.Length];
+            var second = new T2[pairs.Length];
+            for (int i = 0; i < pairs.Length; i++)
+                (first[i], second[i]) = pairs[i];
+
+            return (first, second);
+        });
+
     // map: E<A[]> × (A -> B) -> E<B[]>
     public static Expression<TOut[]> Map<T, TOut>(this Expression<T[]> source, Func<T, TOut> op)
         => new(new CollectionNode<T, TOut[]>(source.Root, (ops, xs, ct) => ops.Map(xs, op, ct)));
