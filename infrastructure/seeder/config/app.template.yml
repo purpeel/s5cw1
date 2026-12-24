@@ -1,0 +1,10 @@
+postgres:
+  dsn: "postgres://user:password@ip:port/db?sslmode=disable"
+  max_conns: 10
+  max_conn_lifetime: "1h"
+  max_conn_idle_time: "30m"
+  healthcheck_timeout: "3s"
+
+# Optional: enable the booking stage for the two-database stand.
+# booking:
+#   dsn: "postgres://postgres:demo@127.0.0.1:55432/booking?sslmode=disable"

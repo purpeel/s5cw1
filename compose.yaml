@@ -15,20 +15,27 @@ x-mock: &mock
     retries: 15
 
 services:
+  seeder:
+    profiles: ["seed"]
+    build: ./infrastructure/seeder
+    depends_on:
+      museum: { condition: service_healthy }
+      booking: { condition: service_healthy }
   museum:
     <<: *db
     environment: { POSTGRES_DB: museum, POSTGRES_PASSWORD: demo }
     ports: ["127.0.0.1:55431:5432"]
     volumes:
       - museum-data:/var/lib/postgresql
-      - ./infrastructure/museum.sql:/docker-entrypoint-initdb.d/01-museum.sql:ro
+      - ./infrastructure/museum/migrations/0001_init_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./infrastructure/museum/demo.sql:/docker-entrypoint-initdb.d/02-demo.sql:ro
   booking:
     <<: *db
     environment: { POSTGRES_DB: booking, POSTGRES_PASSWORD: demo }
     ports: ["127.0.0.1:55432:5432"]
     volumes:
       - booking-data:/var/lib/postgresql
-      - ./infrastructure/booking.sql:/docker-entrypoint-initdb.d/01-booking.sql:ro
+      - ./infrastructure/booking/schema.sql:/docker-entrypoint-initdb.d/01-booking.sql:ro
   payments:
     <<: *mock
     environment: { ROLE: payments, DELAY: "${PAYMENTS_DELAY:-120ms}" }
