@@ -8,3 +8,5 @@ postgres:
 # Optional: enable the booking stage for the two-database stand.
 # booking:
 #   dsn: "postgres://postgres:demo@127.0.0.1:55432/booking?sslmode=disable"
+
+# payments_url: "http://127.0.0.1:58081"

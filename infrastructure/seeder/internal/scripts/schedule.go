@@ -18,6 +18,7 @@ func seedSessions(ctx context.Context, s *Seeder) error {
 		return err
 	}
 
+	countSessions := max(1, (s.ticketCount*6+99)/100)
 	rows := make([][]any, 0, countSessions)
 	for range countSessions {
 		startsAt := s.timeBetween(s.now.Add(-s.days(60)), s.now.Add(s.days(30)))
@@ -103,10 +104,10 @@ func seedTickets(ctx context.Context, s *Seeder) error {
 		return err
 	}
 
-	numbers := s.rng.Perm(countTickets)
-	rows := make([][]any, 0, countTickets)
+	numbers := s.rng.Perm(s.ticketCount)
+	rows := make([][]any, 0, s.ticketCount)
 
-	for i := range countTickets {
+	for i := range s.ticketCount {
 		var (
 			sessionID any
 			purchased time.Time

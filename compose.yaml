@@ -21,6 +21,7 @@ services:
     depends_on:
       museum: { condition: service_healthy }
       booking: { condition: service_healthy }
+      payments: { condition: service_healthy }
   museum:
     <<: *db
     environment: { POSTGRES_DB: museum, POSTGRES_PASSWORD: demo }

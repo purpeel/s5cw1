@@ -13,11 +13,13 @@ import (
 )
 
 type Seeder struct {
-	db      *postgres.Adapter
-	booking *postgres.Adapter
-	rng     *rand.Rand
-	now     time.Time
-	decks   map[string]*deck
+	paymentsURL string
+	ticketCount int
+	db          *postgres.Adapter
+	booking     *postgres.Adapter
+	rng         *rand.Rand
+	now         time.Time
+	decks       map[string]*deck
 }
 
 type Script struct {
@@ -41,6 +43,7 @@ func All() []Script {
 		{"shifts", seedShifts},
 		{"restorations", seedRestorations},
 		{"booking", seedBooking},
+		{"payments", seedPayments},
 	}
 }
 
@@ -49,7 +52,7 @@ var Tables = []string{
 	"shifts", "tickets", "sessions", "excursions", "exhibits", "expositions", "halls", "employees", "visitors",
 }
 
-func NewSeeder(db, booking *postgres.Adapter, seed uint64) *Seeder {
+func NewSeeder(db, booking *postgres.Adapter, paymentsURL string, ticketCount int, seed uint64) *Seeder {
 	rng := rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15))
 
 	decks := make(map[string]*deck, len(pools))
@@ -57,7 +60,7 @@ func NewSeeder(db, booking *postgres.Adapter, seed uint64) *Seeder {
 		decks[key] = &deck{items: append([]string(nil), items...), rng: rng}
 	}
 
-	return &Seeder{db: db, booking: booking, rng: rng, now: time.Now().UTC().Truncate(time.Second), decks: decks}
+	return &Seeder{db: db, paymentsURL: paymentsURL, ticketCount: ticketCount, booking: booking, rng: rng, now: time.Now().UTC().Truncate(time.Second), decks: decks}
 }
 
 type deck struct {

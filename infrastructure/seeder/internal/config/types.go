@@ -3,8 +3,9 @@ package config
 import "time"
 
 type Config struct {
-	Postgres PostgresConfig `mapstructure:"postgres"`
-	Booking  PostgresConfig `mapstructure:"booking"`
+	PaymentsURL string         `mapstructure:"payments_url"`
+	Postgres    PostgresConfig `mapstructure:"postgres"`
+	Booking     PostgresConfig `mapstructure:"booking"`
 }
 
 type PostgresConfig struct {

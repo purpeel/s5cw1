@@ -2,3 +2,5 @@ postgres:
   dsn: "postgres://postgres:demo@museum:5432/museum?sslmode=disable"
 booking:
   dsn: "postgres://postgres:demo@booking:5432/booking?sslmode=disable"
+
+payments_url: "http://payments:8080"

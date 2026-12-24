@@ -25,12 +25,16 @@ func main() {
 func run() error {
 	var (
 		configPath = flag.String("config", config.DefaultPath, "path to the YAML config")
+		tickets    = flag.Int("tickets", 10000, "number of museum tickets to generate")
 		seed       = flag.Uint64("seed", uint64(time.Now().UnixNano()), "random seed (same seed, same data)")
 		truncate   = flag.Bool("truncate", false, "wipe all tables before seeding")
 		only       = flag.String("only", "", "comma-separated scripts to run (default: all)")
 		list       = flag.Bool("list", false, "print available scripts and exit")
 	)
 	flag.Parse()
+	if *tickets < 1 || *tickets > 1000000 {
+		return fmt.Errorf("-tickets must be between 1 and 1000000")
+	}
 
 	all := scripts.All()
 
@@ -69,7 +73,11 @@ func run() error {
 	if *truncate && (cfg.Booking.DSN != "" || slices.Contains(selected, "booking")) {
 		return fmt.Errorf("-truncate is only supported for standalone museum databases")
 	}
-	if selected == nil || slices.Contains(selected, "booking") {
+	wantPayments := slices.Contains(selected, "payments") || (selected == nil && cfg.PaymentsURL != "")
+	if wantPayments && (cfg.PaymentsURL == "" || cfg.Booking.DSN == "") {
+		return fmt.Errorf("payments requires booking.dsn and payments_url")
+	}
+	if selected == nil || slices.Contains(selected, "booking") || wantPayments {
 		if cfg.Booking.DSN != "" {
 			booking, err = postgres.New(ctx, cfg.Booking)
 			if err != nil {
@@ -89,9 +97,12 @@ func run() error {
 	}
 
 	fmt.Println("seed:", *seed)
-	seeder := scripts.NewSeeder(db, booking, *seed)
+	seeder := scripts.NewSeeder(db, booking, cfg.PaymentsURL, *tickets, *seed)
 
 	for _, sc := range all {
+		if sc.Name == "payments" && !wantPayments {
+			continue
+		}
 		if sc.Name == "booking" && booking == nil {
 			continue
 		}

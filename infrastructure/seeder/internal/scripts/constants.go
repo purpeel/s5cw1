@@ -2,9 +2,7 @@ package scripts
 
 const (
 	countVisitors     = 10_000
-	countTickets      = 10_000
 	countExhibits     = 10_000
-	countSessions     = 600
 	countHalls        = 20
 	countRestorations = 400
 
