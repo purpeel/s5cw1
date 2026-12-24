@@ -36,9 +36,20 @@ services:
     volumes:
       - booking-data:/var/lib/postgresql
       - ./infrastructure/booking/schema.sql:/docker-entrypoint-initdb.d/01-booking.sql:ro
+  payment-db:
+    <<: *db
+    environment: { POSTGRES_DB: payments, POSTGRES_PASSWORD: demo }
+    volumes:
+      - payment-data:/var/lib/postgresql
+      - ./infrastructure/payments/schema.sql:/docker-entrypoint-initdb.d/01-payments.sql:ro
   payments:
     <<: *mock
-    environment: { ROLE: payments, DELAY: "${PAYMENTS_DELAY:-120ms}" }
+    depends_on:
+      payment-db: { condition: service_healthy }
+    environment:
+      ROLE: payments
+      DELAY: "${PAYMENTS_DELAY:-120ms}"
+      PAYMENT_DB: "postgres://postgres:demo@payment-db:5432/payments?sslmode=disable"
     ports: ["127.0.0.1:58081:8080"]
   loyalty:
     <<: *mock
@@ -48,3 +59,4 @@ services:
 volumes:
   museum-data:
   booking-data:
+  payment-data:

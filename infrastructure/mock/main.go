@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
 	"net/http"
 	"os"
@@ -14,7 +16,14 @@ func main() {
 		log.Fatal("invalid DELAY")
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
+	var db *pgxpool.Pool
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		if db != nil && db.Ping(r.Context()) != nil {
+			w.WriteHeader(503)
+			return
+		}
+		w.WriteHeader(200)
+	})
 	register := func(path string, handler http.HandlerFunc) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
 			select {
@@ -35,18 +44,16 @@ func main() {
 		register("GET /fee", func(w http.ResponseWriter, r *http.Request) {
 			json.NewEncoder(w).Encode(20) // RUB
 		})
-		register("POST /charge", func(w http.ResponseWriter, r *http.Request) {
-			var payment struct {
-				OrderID string
-				Amount  float64
-				Decline bool
-			}
-			if json.NewDecoder(r.Body).Decode(&payment) != nil || payment.OrderID == "" || payment.Amount <= 0 {
-				w.WriteHeader(http.StatusBadRequest)
-				return
-			}
-			json.NewEncoder(w).Encode(!payment.Decline)
-		})
+		db, err = pgxpool.New(context.Background(), os.Getenv("PAYMENT_DB"))
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer db.Close()
+		p := provider{db}
+		register("POST /charge", p.charge)
+		register("POST /refund/{id}", p.refund)
+		register("GET /payments", p.history)
+		mux.HandleFunc("POST /seed", p.seed)
 	default:
 		log.Fatal("ROLE must be loyalty or payments")
 	}
