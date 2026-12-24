@@ -3,6 +3,7 @@
     <Project Path="src/Compositional.Core/Compositional.Core.csproj" />
     <Project Path="src/Compositional.Demo/Compositional.Demo.csproj" />
     <Project Path="src/Compositional.Scenarios/Compositional.Scenarios.csproj" />
+    <Project Path="src/Compositional.Desktop/Compositional.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Compositional.Core.Tests/Compositional.Core.Tests.csproj" />

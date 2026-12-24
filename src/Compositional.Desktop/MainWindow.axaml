@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Compositional.Desktop.MainWindow" Title="Compositional · Музей"
+        Width="1220" Height="820" MinWidth="940" MinHeight="640"
+        Background="#0B1423" Foreground="#EEF4FF">
+  <Grid Margin="22" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Border Background="#61E0C0" CornerRadius="9" Width="38" Height="38">
+          <TextBlock Text="C" FontSize="24" FontWeight="Bold" Foreground="#09232B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Text="Compositional" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBlock Text="/  Музей" Foreground="#91A6C1" FontSize="19" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Button Grid.Column="2" Name="Stop" Click="Cancel" Content="Остановить" IsEnabled="False" Padding="16,0"/>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="276,*" ColumnSpacing="16">
+      <Border Classes="panel">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Name="Settings" Spacing="9">
+            <TextBlock Text="Сценарий" Classes="caption"/>
+            <ComboBox Name="Scenario" SelectedIndex="0">
+              <ComboBoxItem>Расчёт цены</ComboBoxItem>
+              <ComboBoxItem>Покупка · оплачено</ComboBoxItem>
+              <ComboBoxItem>Покупка · отказ</ComboBoxItem>
+              <ComboBoxItem>Аналитика билетов</ComboBoxItem>
+              <ComboBoxItem>Финансовая сверка</ComboBoxItem>
+              <ComboBoxItem>Формула · без сервисов</ComboBoxItem>
+            </ComboBox>
+            <TextBlock Text="Исполнение" Classes="caption" Margin="0,6,0,0"/>
+            <ComboBox Name="Strategy" SelectedIndex="1">
+              <ComboBoxItem>Последовательно</ComboBoxItem>
+              <ComboBoxItem>Параллельно · граф</ComboBoxItem>
+              <ComboBoxItem>Параллельно · коллекции</ComboBoxItem>
+              <ComboBoxItem>Оба уровня</ComboBoxItem>
+            </ComboBox>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Spacing="5">
+                <TextBlock Text="Параллелизм" Classes="caption"/>
+                <NumericUpDown Name="Degree" Minimum="1" Maximum="64" Value="4" FormatString="0"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Text="Повторы" Classes="caption"/>
+                <NumericUpDown Name="Iterations" Minimum="1" Maximum="500" Value="10" FormatString="0"/>
+              </StackPanel>
+            </Grid>
+            <StackPanel Name="VolumeOptions" Spacing="5">
+              <TextBlock Text="Лимит цен билетов" Classes="caption"/>
+              <NumericUpDown Name="Volume" Minimum="1" Maximum="1100000" Value="100000" Increment="10000" FormatString="0"/>
+            </StackPanel>
+            <StackPanel Name="PeriodOptions" Spacing="5">
+              <TextBlock Text="Период сверки, дней" Classes="caption"/>
+              <NumericUpDown Name="Days" Minimum="1" Maximum="3650" Value="90" FormatString="0"/>
+            </StackPanel>
+            <TextBlock Name="Hint" Classes="caption" TextWrapping="Wrap" Margin="0,4"/>
+            <Button Name="RunButton" Click="Run" Background="#61E0C0" Foreground="#09232B" FontWeight="SemiBold" Content="Выполнить"/>
+            <Border Height="1" Margin="0,7" Background="#31415A"/>
+            <TextBlock Text="Бенчмарки" FontWeight="SemiBold" FontSize="16"/>
+            <CheckBox Name="Sweep" Content="Серия по лимитам и объёму"/>
+            <Button Name="CompareButton" Click="Compare" Content="Сравнить режимы"/>
+            <Button Name="AllButton" Click="Compare" Content="Все бенчмарки"/>
+            <TextBlock Text="Для замеров покупки используется отказ без расхода мест." Classes="caption" TextWrapping="Wrap"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+      <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="14">
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+          <Border Classes="panel"><StackPanel Spacing="5"><TextBlock Name="TitleA" Classes="caption" Text="Время графа"/><TextBlock Name="ValueA" Text="—" FontSize="23" FontWeight="SemiBold" Foreground="#61E0C0"/></StackPanel></Border>
+          <Border Classes="panel" Grid.Column="1"><StackPanel Spacing="5"><TextBlock Name="TitleB" Classes="caption" Text="Узлы"/><TextBlock Name="ValueB" Text="—" FontSize="23" FontWeight="SemiBold"/></StackPanel></Border>
+          <Border Classes="panel" Grid.Column="2"><StackPanel Spacing="5"><TextBlock Name="TitleC" Classes="caption" Text="Пик активных узлов"/><TextBlock Name="ValueC" Text="—" FontSize="23" FontWeight="SemiBold"/></StackPanel></Border>
+        </Grid>
+        <Border Grid.Row="1" Classes="panel" Padding="12">
+          <TabControl Name="Tabs">
+            <TabItem Header="Время">
+              <Grid>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Canvas Name="Timeline"/></ScrollViewer>
+                <StackPanel Name="Welcome" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="420">
+                  <TextBlock Text="Первый запуск" FontSize="24" FontWeight="SemiBold"/>
+                  <TextBlock Text="Выберите сценарий и нажмите «Выполнить». Здесь появится диаграмма Ганта с длительностью каждого узла." TextWrapping="Wrap" Foreground="#BBCBE0"/>
+                  <TextBlock Text="Без Docker доступен сценарий «Формула»." Classes="caption"/>
+                </StackPanel>
+              </Grid>
+            </TabItem>
+            <TabItem Header="Граф">
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Canvas Name="Graph"/></ScrollViewer>
+            </TabItem>
+            <TabItem Header="Сравнение">
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Canvas Name="Bars"/></ScrollViewer>
+            </TabItem>
+            <TabItem Header="Результат">
+              <ScrollViewer><SelectableTextBlock Name="Output" Margin="14" TextWrapping="Wrap" FontSize="16"/></ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </Border>
+      </Grid>
+    </Grid>
+    <StackPanel Grid.Row="2" Spacing="8">
+      <ProgressBar Name="Busy" Height="3" IsIndeterminate="True" IsVisible="False"/>
+      <TextBlock Name="Status" Text="Готово к запуску" TextWrapping="Wrap" Classes="caption"/>
+    </StackPanel>
+  </Grid>
+</Window>
