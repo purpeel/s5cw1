@@ -1,9 +1,17 @@
 using System.Net.Http.Json;
 
-namespace Compositional.Demo.Museum.Infrastructure;
+namespace Compositional.Scenarios.Museum.Infrastructure;
 
-internal sealed class Services(HttpClient payments, HttpClient loyalty)
+public sealed class Services(HttpClient payments, HttpClient loyalty)
 {
+    public async Task<Entry[]> Payments(Period period, CancellationToken ct)
+    {
+        string from = Uri.EscapeDataString(period.From.ToString("O"));
+        string to = Uri.EscapeDataString(period.To.ToString("O"));
+        return await payments.GetFromJsonAsync<Entry[]>($"payments?from={from}&to={to}&historical=true", ct)
+            ?? throw new InvalidDataException("Пустой ответ платёжного сервиса.");
+    }
+
     public Task<int> Discount(Request request, CancellationToken ct)
         => loyalty.GetFromJsonAsync<int>($"discount/{request.Visitor}", ct);
 

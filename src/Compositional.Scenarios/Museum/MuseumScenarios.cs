@@ -1,9 +1,9 @@
 using Compositional.Core;
-using Compositional.Demo.Museum.Infrastructure;
+using Compositional.Scenarios.Museum.Infrastructure;
 
-namespace Compositional.Demo.Museum;
+namespace Compositional.Scenarios.Museum;
 
-internal sealed class Scenarios(MuseumStore store, Services services)
+public sealed partial class MuseumScenarios(MuseumStore store, Services services)
 {
     private static Offer Quote(Visit visit, int seats, int discount, int fee)
         => new(visit, seats, decimal.Round(visit.Price * (100 - discount) / 100 + fee, 2));

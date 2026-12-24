@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Compositional.Core/Compositional.Core.csproj" />
     <Project Path="src/Compositional.Demo/Compositional.Demo.csproj" />
+    <Project Path="src/Compositional.Scenarios/Compositional.Scenarios.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Compositional.Core.Tests/Compositional.Core.Tests.csproj" />

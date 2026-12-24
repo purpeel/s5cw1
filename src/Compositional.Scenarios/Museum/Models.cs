@@ -1,6 +1,6 @@
-namespace Compositional.Demo.Museum;
+namespace Compositional.Scenarios.Museum;
 
-internal record Request(
+public record Request(
     Guid Visitor, 
     Guid Session, 
     bool Decline = false)
@@ -10,34 +10,34 @@ internal record Request(
         Guid.Parse("00000000-0000-0000-0000-000000000004"));
 }
 
-internal record Visit( 
+public record Visit(
     Request Request, 
     string Title, 
     decimal Price, 
     string Visitor);
 
-internal record Offer(
+public record Offer(
     Visit Visit, 
     int Seats, 
     decimal Amount);
 
-internal record Order(
+public record Order(
     Guid Id, 
     Offer Offer);
 
-internal record Payment(
+public record Payment(
     Order Order, 
     bool Approved);
 
-internal record Receipt(
+public record Receipt(
     Order Order, 
     string Status);
 
 
-internal readonly record struct Sales(
+public readonly record struct Sales(
     decimal Gross, 
     decimal Peak);
 
-internal readonly record struct Funds(
+public readonly record struct Funds(
     decimal Restoration, 
     decimal Operations);

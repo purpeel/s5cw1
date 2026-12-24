@@ -1,8 +1,8 @@
 using Compositional.Core.Nodes;
 
-namespace Compositional.Demo.Diagnostics;
+namespace Compositional.Scenarios.Diagnostics;
 
-internal static class NodeExtensions
+public static class NodeExtensions
 {
     public static string GetDisplayName(this Node node)
     {

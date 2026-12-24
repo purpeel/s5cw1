@@ -3,11 +3,11 @@ using System.Diagnostics;
 using Compositional.Core.Execution;
 using Compositional.Core.Nodes;
 
-namespace Compositional.Demo.Diagnostics;
+namespace Compositional.Scenarios.Diagnostics;
 
-internal readonly record struct NodeTiming(long Start, long End);
+public readonly record struct NodeTiming(long Start, long End);
 
-internal sealed class TracingNodeRunner(INodeRunner inner) : INodeRunner
+public sealed class TracingNodeRunner(INodeRunner inner) : INodeRunner
 {
     private readonly ConcurrentDictionary<Node, NodeTiming> _timings = new(ReferenceEqualityComparer.Instance);
     public IReadOnlyDictionary<Node, NodeTiming> Timings => _timings;

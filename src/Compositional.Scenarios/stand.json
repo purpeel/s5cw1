@@ -1,0 +1,7 @@
+{
+  "MuseumDb": "Host=127.0.0.1;Port=55431;Database=museum;Username=postgres;Password=demo",
+  "BookingDb": "Host=127.0.0.1;Port=55432;Database=booking;Username=postgres;Password=demo",
+  "PaymentsUrl": "http://127.0.0.1:58081/",
+  "LoyaltyUrl": "http://127.0.0.1:58082/",
+  "HttpTimeoutSeconds": 10
+}

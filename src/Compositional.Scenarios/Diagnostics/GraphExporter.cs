@@ -3,9 +3,9 @@ using System.Text;
 using Compositional.Core.Graph;
 using Compositional.Core.Nodes;
 
-namespace Compositional.Demo.Diagnostics;
+namespace Compositional.Scenarios.Diagnostics;
 
-internal static class GraphExporter
+public static class GraphExporter
 {
     public static void Write<T>(string path, ExecutionPlan<T> plan, IReadOnlyDictionary<Node, NodeTiming> timings)
     {

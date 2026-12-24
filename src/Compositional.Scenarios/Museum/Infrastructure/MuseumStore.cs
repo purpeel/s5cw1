@@ -1,9 +1,32 @@
 using Npgsql;
 
-namespace Compositional.Demo.Museum.Infrastructure;
+namespace Compositional.Scenarios.Museum.Infrastructure;
 
-internal sealed class MuseumStore(NpgsqlDataSource museum, NpgsqlDataSource booking)
+public sealed class MuseumStore(NpgsqlDataSource museum, NpgsqlDataSource booking)
 {
+    public Task<Entry[]> Tickets(Period period, CancellationToken ct) => ReadEntries(museum, """
+        SELECT id, price, true FROM tickets WHERE session_id IS NOT NULL AND session_id <> $1
+        AND price > 0 AND purchased_at >= ($2 AT TIME ZONE 'UTC') AND purchased_at < ($3 AT TIME ZONE 'UTC')
+        """, period, ct);
+
+    public Task<Entry[]> Orders(Period period, CancellationToken ct) => ReadEntries(booking, """
+        SELECT id, amount, status = 'paid' FROM orders WHERE session_id <> $1
+        AND status <> 'pending' AND created_at >= $2 AND created_at < $3
+        """, period, ct);
+
+    private static async Task<Entry[]> ReadEntries(NpgsqlDataSource db, string sql, Period period, CancellationToken ct)
+    {
+        await using var cmd = db.CreateCommand(sql);
+        cmd.Parameters.AddWithValue(Request.Sample.Session);
+        cmd.Parameters.AddWithValue(period.From.UtcDateTime);
+        cmd.Parameters.AddWithValue(period.To.UtcDateTime);
+        await using var rows = await cmd.ExecuteReaderAsync(ct);
+        List<Entry> entries = [];
+        while (await rows.ReadAsync(ct))
+            entries.Add(new(rows.GetGuid(0), rows.GetDecimal(1), rows.GetBoolean(2)));
+        return entries.ToArray();
+    }
+
     public async Task<Visit> ReadVisit(Request request, CancellationToken ct)
     {
         await using var cmd = museum.CreateCommand("""
@@ -73,10 +96,21 @@ internal sealed class MuseumStore(NpgsqlDataSource museum, NpgsqlDataSource book
         return receipt;
     }
 
-    public async Task<decimal[]> TicketPrices(CancellationToken ct)
+    public async Task<bool> HasHistory(Period period, CancellationToken ct)
+    {
+        await using var cmd = booking.CreateCommand(
+            "SELECT EXISTS(SELECT FROM orders WHERE session_id <> $1 AND created_at >= $2 AND created_at < $3)");
+        cmd.Parameters.AddWithValue(Request.Sample.Session);
+        cmd.Parameters.AddWithValue(period.From.UtcDateTime);
+        cmd.Parameters.AddWithValue(period.To.UtcDateTime);
+        return await cmd.ExecuteScalarAsync(ct) is true;
+    }
+
+    public async Task<decimal[]> TicketPrices(CancellationToken ct, int limit = int.MaxValue)
     {
         await using var cmd = museum.CreateCommand(
-            "SELECT price FROM tickets WHERE price IS NOT NULL ORDER BY id");
+            "SELECT price FROM tickets WHERE price IS NOT NULL ORDER BY id LIMIT $1");
+        cmd.Parameters.AddWithValue(limit);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
 
         List<decimal> prices = [];

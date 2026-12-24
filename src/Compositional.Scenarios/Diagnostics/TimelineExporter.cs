@@ -4,9 +4,9 @@ using System.Text;
 using Compositional.Core.Graph;
 using Compositional.Core.Nodes;
 
-namespace Compositional.Demo.Diagnostics;
+namespace Compositional.Scenarios.Diagnostics;
 
-internal static class TimelineExporter
+public static class TimelineExporter
 {
     public static void Write<T>(string path, ExecutionPlan<T> plan, IReadOnlyDictionary<Node, NodeTiming> timings,
         string executorName, long origin, double total)
